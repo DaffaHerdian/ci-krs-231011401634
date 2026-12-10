@@ -56,7 +56,15 @@ jobs:
           curl -fsS http://localhost:3000/health
 
       - name: Run Newman regression
-        run: npm run regression
+        run: npm run regression -- --reporters cli,json --reporter-json-export laporan-newman.json
+
+      - name: Upload Newman report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-newman
+          path: laporan-newman.json
+          if-no-files-found: warn
 
   e2e:
     name: e2e
@@ -80,6 +88,14 @@ jobs:
 
       - name: Run Playwright E2E
         run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-playwright
+          path: playwright-report/
+          if-no-files-found: warn
 
   perf-smoke:
     name: perf-smoke
@@ -116,4 +132,12 @@ jobs:
         run: curl -fsS -X POST http://localhost:3000/reset
 
       - name: Run k6 smoke test
-        run: npm run perf:smoke
+        run: npm run perf:smoke -- --summary-export=ringkasan-k6.json
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ringkasan-k6
+          path: ringkasan-k6.json
+          if-no-files-found: warn
