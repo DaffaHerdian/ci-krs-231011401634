@@ -1,0 +1,455 @@
+{
+  "info": {
+    "name": "API KRS - Praktik Pertemuan 10",
+    "description": "Smoke dan regression test API KRS. Jalankan berurutan (Collection Runner atau Newman). Request pertama mengembalikan data ke kondisi awal.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "nim",
+      "value": "221011400002"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Smoke test",
+      "item": [
+        {
+          "name": "Reset data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reset"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status layanan ok', () => pm.expect(pm.response.json().status).to.equal('ok'));",
+                  "pm.test('Waktu respons < 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lihat KRS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Total SKS awal 21', () => pm.expect(pm.response.json().totalSks).to.equal(21));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/krs/{{nim}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs",
+                "{{nim}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Skenario positif",
+      "item": [
+        {
+          "name": "Tambah MK sampai tepat 24 SKS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "var data = pm.response.json();",
+                  "pm.test('Total SKS menjadi 24', () => pm.expect(data.totalSks).to.equal(24));",
+                  "pm.test('TI702 tercatat di KRS', () => pm.expect(data.mataKuliah).to.include('TI702'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\", \"kodeMk\": \"TI702\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus MK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/krs/{{nim}}/TI702",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs",
+                "{{nim}}",
+                "TI702"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Total SKS kembali 21",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Total SKS 21', () => pm.expect(pm.response.json().totalSks).to.equal(21));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/krs/{{nim}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs",
+                "{{nim}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Skenario negatif",
+      "item": [
+        {
+          "name": "Isi lagi sampai 24 SKS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\", \"kodeMk\": \"TI702\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Melebihi 24 SKS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Pesan error jelas', () => pm.expect(pm.response.json().error).to.equal('Total SKS melebihi 24'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\", \"kodeMk\": \"TI701\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "MK diambil dua kali",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\", \"kodeMk\": \"TI702\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Body tanpa kodeMk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kode MK tidak dikenal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/krs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nim\": \"{{nim}}\", \"kodeMk\": \"XX999\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "NIM tidak terdaftar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/krs/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "krs",
+                "999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

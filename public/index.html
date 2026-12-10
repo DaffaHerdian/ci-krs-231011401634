@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRS Online</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; background: #f4f5f7; color: #1b2a4a; margin: 0; }
+  header { background: #1b2a4a; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 22px; }
+  main { max-width: 760px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 12px; }
+  .baris { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 16px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+  select, button { font-size: 15px; padding: 8px 10px; border-radius: 6px; border: 1px solid #b8c0cc; }
+  button { background: #1b2a4a; color: #fff; border: none; cursor: pointer; }
+  button.hapus { background: #b3261e; padding: 4px 10px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e6ea; }
+  #pesan { padding: 10px 12px; border-radius: 6px; margin: 12px 0; display: none; }
+  #pesan.sukses { display: block; background: #e6f2ea; color: #1e5c2e; }
+  #pesan.gagal { display: block; background: #fbe9e7; color: #8c1d18; }
+  .total { font-size: 18px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header><h1>KRS Online — Universitas Contoh</h1></header>
+<main>
+  <div class="baris">
+    <label>Mahasiswa
+      <select id="mahasiswa" aria-label="Mahasiswa"></select>
+    </label>
+  </div>
+
+  <h2>Kartu Rencana Studi</h2>
+  <table aria-label="Daftar mata kuliah KRS">
+    <thead><tr><th>Kode</th><th>Mata kuliah</th><th>SKS</th><th>Aksi</th></tr></thead>
+    <tbody id="isi-krs"></tbody>
+  </table>
+  <p class="total">Total SKS: <strong id="total-sks" data-testid="total-sks">0</strong> / 24</p>
+
+  <div id="pesan" role="alert"></div>
+
+  <div class="baris">
+    <label>Mata kuliah
+      <select id="mata-kuliah" aria-label="Mata kuliah"></select>
+    </label>
+    <button id="tambah" type="button">Tambah ke KRS</button>
+  </div>
+</main>
+<script>
+  let daftarMk = [];
+  const $ = (id) => document.getElementById(id);
+
+  function tampilPesan(teks, jenis) {
+    $('pesan').textContent = teks;
+    $('pesan').className = jenis;
+  }
+
+  async function muatKrs() {
+    const nim = $('mahasiswa').value;
+    const res = await fetch('/krs/' + nim);
+    const data = await res.json();
+    $('isi-krs').innerHTML = '';
+    for (const kode of data.mataKuliah) {
+      const mk = daftarMk.find((m) => m.kode === kode);
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + mk.kode + '</td><td>' + mk.nama + '</td><td>' + mk.sks + '</td>' +
+        '<td><button class="hapus" type="button" aria-label="Hapus ' + mk.kode + '">Hapus</button></td>';
+      tr.querySelector('button').addEventListener('click', () => hapus(mk.kode));
+      $('isi-krs').appendChild(tr);
+    }
+    $('total-sks').textContent = data.totalSks;
+  }
+
+  async function tambah() {
+    const res = await fetch('/krs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nim: $('mahasiswa').value, kodeMk: $('mata-kuliah').value }),
+    });
+    const data = await res.json();
+    if (res.ok) tampilPesan('Mata kuliah berhasil ditambahkan', 'sukses');
+    else tampilPesan(data.error, 'gagal');
+    await muatKrs();
+  }
+
+  async function hapus(kode) {
+    await fetch('/krs/' + $('mahasiswa').value + '/' + kode, { method: 'DELETE' });
+    tampilPesan('Mata kuliah ' + kode + ' dihapus', 'sukses');
+    await muatKrs();
+  }
+
+  async function mulai() {
+    daftarMk = await (await fetch('/mata-kuliah')).json();
+    const mhs = await (await fetch('/mahasiswa')).json();
+    $('mahasiswa').innerHTML = mhs.map((m) => '<option value="' + m.nim + '">' + m.nim + ' - ' + m.nama + '</option>').join('');
+    $('mata-kuliah').innerHTML = daftarMk.map((m) => '<option value="' + m.kode + '">' + m.kode + ' ' + m.nama + ' (' + m.sks + ' SKS)</option>').join('');
+    $('mahasiswa').addEventListener('change', () => { $('pesan').className = ''; muatKrs(); });
+    $('tambah').addEventListener('click', tambah);
+    await muatKrs();
+  }
+  mulai();
+</script>
+</body>
+</html>

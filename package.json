@@ -1,0 +1,41 @@
+{
+  "name": "praktik-p12-krs",
+  "version": "1.0.0",
+  "description": "Praktik Pertemuan 10-12 Testing & QA Perangkat Lunak: API testing, otomasi UI, performance, security, recovery, dan debugging",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest",
+    "test:integrasi": "jest krsService app.topdown",
+    "test:api": "jest api",
+    "smoke": "newman run postman/krs-api.postman_collection.json --folder \"1. Smoke test\"",
+    "regression": "newman run postman/krs-api.postman_collection.json",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "laporan": "playwright show-report",
+    "codegen": "playwright codegen http://localhost:3000/app",
+    "start:simpan": "node src/server.js --simpan data/krs.json",
+    "perf:smoke": "k6 run -e TIPE=smoke perf/krs-load.js",
+    "perf:load": "k6 run perf/krs-load.js",
+    "perf:stress": "k6 run -e TIPE=stress perf/krs-load.js",
+    "perf:spike": "k6 run -e TIPE=spike perf/krs-load.js",
+    "profil:rekap": "node perf/profil-rekap.js",
+    "cek:keamanan": "node security/cek-keamanan.js",
+    "uji:recovery": "node recovery/uji-recovery.js",
+    "uji:recovery:simpan": "node recovery/uji-recovery.js --simpan",
+    "latihan:debug": "jest latihan-debug --testPathIgnorePatterns=/node_modules/"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "newman": "^6.2.1",
+    "@playwright/test": "^1.56.0"
+  },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/",
+      "/latihan-debug/"
+    ]
+  }
+}
