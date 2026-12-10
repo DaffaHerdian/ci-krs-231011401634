@@ -1,3 +1,4 @@
+[![CI KRS](https://github.com/DaffaHerdian/ci-krs-231011401634/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DaffaHerdian/ci-krs-231011401634/actions/workflows/ci.yml)
 # Praktik Pertemuan 10–12 — API dan Halaman Web KRS
 
 API sederhana untuk latihan integration, regression, smoke, dan API testing (pertemuan 10),
